@@ -41,10 +41,10 @@ try{if(DB_URL.startsWith('https://')){firebase.initializeApp({databaseURL:DB_URL
 db={doc:p=>({set:o=>R(p).set(JSON.parse(JSON.stringify(o))),onSnapshot:cb=>R(p).on('value',x=>cb({exists:x.exists(),data:()=>x.val()}))}),
 collection:p=>({onSnapshot:cb=>R(p).on('value',x=>{const docs=[];x.forEach(c=>{docs.push({data:()=>c.val()})});cb({docs})})})}}}catch(e){}
 render();
-function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=90;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,90,90);photo=c.toDataURL('image/jpeg',.6);render()};im.src=r.result};r.readAsDataURL(f)}
+function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=90;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,90,90);photo=c.toDataURL('image/jpeg',.6);render()};im.onerror=()=>{const e=$('#ms');if(e)e.textContent='Акс хонда нашуд, аксро дигар интихоб кунед'};im.src=r.result};r.readAsDataURL(f)}
 async function join(){
- if(!db||!uname||!photo)return;t0=Date.now();me={id:pid,name:uname,seat,photo,t:Date.now()};joined=1;
- await db.doc('rooms/'+code+'/players/'+pid).set(me);
+ const m=[];if(!db)m.push('база пайваст нест (DB_URL ё интернет)');if(!uname)m.push('ном нанавиштаед');if(!photo)m.push('акс нагирифтаед');if(m.length){$('#ms').textContent='Намешавад: '+m.join(', ');return}$('#ms').textContent='Пайваст мешавад…';t0=Date.now();me={id:pid,name:uname,seat,photo,t:Date.now()};joined=1;
+ try{await db.doc('rooms/'+code+'/players/'+pid).set(me)}catch(e){joined=0;$('#ms').textContent='Хато: '+e.message;return}
  db.collection('rooms/'+code+'/players').onSnapshot(s=>{players=s.docs.map(d=>d.data());render()});
  db.doc('rooms/'+code).onSnapshot(s=>{S=s.exists?JSON.parse(JSON.stringify(s.data())):null;if(S&&S.hands){S.board=S.board||[];S.hands=[0,1,2,3].map(i=>S.hands[i]||[])}render();tick()});
  db.collection('rooms/'+code+'/acts').onSnapshot(s=>s.docs.forEach(d=>act(d.data())));
@@ -85,7 +85,7 @@ function render(){const A=$('#app');
  Рамзи ҳуҷра (ҳама бо як рамз ворид шаванд)<input id=cd value="${code}" oninput="code=this.value.trim()">
  Ҷой (шарик рӯ ба рӯ менишинад: 1+3 сурх, 2+4 сабз)<div class="sb">${[0,1,2,3].map(i=>`<button class="${col(i).toUpperCase()} ${seat==i?'on':''}" onclick="seat=${i};render()">${i+1}</button>`).join('')}</div>
  <p>${photo?`<img class="ph" src="${photo}">`:''}<br><label><b>📸 Сари худро акс гир</b><input type=file accept="image/*" capture="user" onchange="pick(this.files[0])"></label></p>
- <button id=jb onclick="join()" ${db&&uname&&photo?'':'disabled'}>Ворид шудан</button></div>`;return}
+ <button id=jb onclick="join()">Ворид шудан (v3)</button><p id=ms style="color:#e53935"></p></div>`;return}
  if(!S||S.ph=='lobby'){const ps=players.slice().sort((a,b)=>a.t-b.t);
  A.innerHTML=`<h1>Ҳуҷра ${esc(code)}</h1><div class="c">${ps.map(p=>`<div style="margin:6px 0">${img(p.photo)} <b>${esc(p.name)}</b> — ҷои ${p.seat+1} <span class="${col(p.seat).toUpperCase()}" style="padding:2px 8px;border-radius:8px">${p.seat%2?'сабз':'сурх'}</span></div>`).join('')}
  <p>Ҷойҳои холӣ бо бот пур мешаванд.</p>${isHost()?'<button onclick="start()">▶ Старт</button>':'<p>Интизори старт аз мизбон…</p>'}</div>`;return}
@@ -100,5 +100,5 @@ function render(){const A=$('#app');
   <div class="men">${L.map((q,i)=>`<div class="man ${i?'b':'a'}"><div class="hd" style="background-image:url(${S.seats[q].photo||''})"></div><div class="nk"></div><div class="bd" style="background:${sh}">пушт</div><div class="arm"></div></div>`).join('')}</div>
   <p>Бози нав ба зудӣ оғоз мешавад…</p>${isHost()?'<button onclick="deal(S.seats)">Ҳозир аз нав</button>':''}</div>`}
  A.innerHTML=h}
-function chk(){const b=$('#jb');if(b)b.disabled=!(db&&uname&&photo)}
+function chk(){}
 </script></body></html>
